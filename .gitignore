@@ -1,0 +1,26 @@
+# Build output
+bin/
+obj/
+publish/
+*.user
+*.suo
+
+# IDE
+.vs/
+.vscode/
+
+# Game content dump and original package (too large for git)
+*.xap
+ZumasRevengePort/Content/atlases/
+ZumasRevengePort/Content/images/
+ZumasRevengePort/Content/fonts/
+ZumasRevengePort/Content/music/
+ZumasRevengePort/Content/sounds/
+ZumasRevengePort/Content/levels/
+
+# Runtime logs
+startup.log
+*.log
+
+# Backup folders
+*.bak

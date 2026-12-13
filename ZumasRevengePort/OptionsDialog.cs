@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text;
 using JeffLib;
 using SexyFramework;
@@ -94,7 +94,6 @@ namespace ZumasRevenge
 			g.SetColor(0, 0, 0, 130);
 			g.FillRect(Common._S(-80), 0, GameApp.gApp.mWidth + Common._S(160), GameApp.gApp.mHeight);
 			g.PopState();
-			base.Draw(g);
 			if (this.mInGame)
 			{
 				g.SetFont(fontByID);
@@ -234,6 +233,7 @@ namespace ZumasRevenge
 					g.DrawString(text10, Common._S(120) + (int)(num22 - num25) / 2, (int)num21 + Common._S(120));
 				}
 			}
+			base.Draw(g);
 		}
 
 		// Token: 0x060005ED RID: 1517 RVA: 0x0004AFE0 File Offset: 0x000491E0
@@ -351,6 +351,28 @@ namespace ZumasRevenge
 				this.ApplyDisplaySettings();
 				return;
 			}
+			if (theId == 14)
+			{
+				this.mFpsToggle.SetOnOff(!this.mFpsToggle.IsOn());
+				GameApp.gApp.mShowFPS = this.mFpsToggle.IsOn();
+				GameApp.gApp.UpdateDebugOverlayText();
+				this.mFpsButton.mLabel = this.GetFpsLabel();
+				return;
+			}
+			if (theId == 15)
+			{
+				this.mFullscreenToggle.SetOnOff(!this.mFullscreenToggle.IsOn());
+				this.mFullscreenButton.mLabel = this.GetFullscreenLabel();
+				this.ApplyDisplaySettings();
+				return;
+			}
+			if (theId == 16)
+			{
+				GameApp.gApp.mShowTouchToolbar = !GameApp.gApp.mShowTouchToolbar;
+				this.mToolbarButton.mLabel = this.GetToolbarLabel();
+				GameApp.gApp.SaveGlobalConfig();
+				return;
+			}
 			if (theId == 2)
 			{
 				this.mState = OptionsDialog.OptionState.OptionState_Help;
@@ -444,19 +466,45 @@ namespace ZumasRevenge
 			this.mOriginDesktopResolutionPreset = app.mDesktopResolutionPreset;
 			this.mFpsToggle = new ZumaSlideBox(this, 11, "FPS");
 			this.mFpsToggle.SetOnOff(app.mShowFPS);
-			this.mFullscreenToggle = new ZumaSlideBox(this, 12, "Полный экран");
+			this.mFullscreenToggle = new ZumaSlideBox(this, 12, "Fullscreen");
 			this.mFullscreenToggle.SetOnOff(app.mDesktopFullscreen);
-			this.mResolutionButton = this.InitButton(13, GameApp.gApp.GetDesktopResolutionLabel());
-			this.AddWidget(this.mFpsToggle);
-			this.AddWidget(this.mFullscreenToggle);
+			this.mFpsToggle.SetVisible(false);
+			this.mFullscreenToggle.SetVisible(false);
+			this.mFpsButton = this.InitButton(14, this.GetFpsLabel());
+			this.mFullscreenButton = this.InitButton(15, this.GetFullscreenLabel());
+			this.mToolbarButton = this.InitButton(16, this.GetToolbarLabel());
+			this.mResolutionButton = this.InitButton(13, this.GetResolutionLabel());
+			this.AddWidget(this.mFpsButton);
+			this.AddWidget(this.mFullscreenButton);
+			this.AddWidget(this.mToolbarButton);
 			this.AddWidget(this.mResolutionButton);
+		}
+
+		private string GetToolbarLabel()
+		{
+			return GameApp.gApp.mShowTouchToolbar ? "Touch Bar: On" : "Touch Bar: Off";
+		}
+
+		private string GetFpsLabel()
+		{
+			return this.mFpsToggle.IsOn() ? "FPS: On" : "FPS: Off";
+		}
+
+		private string GetFullscreenLabel()
+		{
+			return this.mFullscreenToggle.IsOn() ? "Fullscreen: On" : "Fullscreen: Off";
+		}
+
+		private string GetResolutionLabel()
+		{
+			return "Res: " + GameApp.gApp.GetDesktopResolutionLabel();
 		}
 
 		private void UpdateResolutionButtonLabel()
 		{
 			if (this.mResolutionButton != null)
 			{
-				this.mResolutionButton.mLabel = GameApp.gApp.GetDesktopResolutionLabel();
+				this.mResolutionButton.mLabel = this.GetResolutionLabel();
 			}
 		}
 
@@ -510,50 +558,75 @@ namespace ZumasRevenge
 		// Token: 0x060005FC RID: 1532 RVA: 0x0004B630 File Offset: 0x00049830
 		private void LayoutMainMenuDialog()
 		{
-			Image imageByID = Res.GetImageByID(ResID.IMAGE_GUI_DIALOG_BOX_MAINMENU_SLIDEBOXBACK);
-			int num = base.GetLeft() - this.mX;
-			int num2 = base.GetTop() - this.mY;
+			int left = base.GetLeft() - this.mX;
+			int top = base.GetTop() - this.mY;
 			int width = base.GetWidth();
-			int num3 = width / 2;
-			int num4 = Common._DS(Common._M(8));
-			int num5 = num2 - Common._DS(Common._M(70));
-			this.mMusicVolumeSlider.Resize(num + num4 / 2 + Common._DS(Common._M(10)), num5, num3 - Common._DS(Common._M1(24)), Common._DS(Common._M2(94)));
+			int half = width / 2;
+			int sliderY = top - Common._DS(Common._M(70));
+			this.mMusicVolumeSlider.Resize(left + Common._DS(Common._M(10)), sliderY, half - Common._DS(Common._M1(24)), Common._DS(Common._M2(94)));
 			this.mSfxVolumeSlider.Layout(17411, this.mMusicVolumeSlider, Common._DS(Common._M(25)), 0, 0, 0);
-			this.mColorBlindSlider.Resize((this.mMusicVolumeSlider.mX + this.mSfxVolumeSlider.mX + this.mSfxVolumeSlider.mWidth) / 2 - imageByID.GetWidth() / 2, this.mMusicVolumeSlider.mY + Common._S(45), imageByID.GetWidth(), imageByID.GetHeight());
-			int num6 = Common._DS(10);
-			int num7 = (this.mWidth - (OptionsDialog.OPTIONS_BUTTON_WIDTH * 3 + num6)) / 2;
-			this.mCreditsButton.Resize(num7, this.mColorBlindSlider.mY + Common._S(90), OptionsDialog.OPTIONS_BUTTON_WIDTH, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
-			this.mHelpButton.Resize(this.mCreditsButton.mX + this.mCreditsButton.mWidth + num6, this.mCreditsButton.mY, OptionsDialog.OPTIONS_BUTTON_WIDTH, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
+
+			int y = this.LayoutSettingsBlock(left, width, this.mMusicVolumeSlider.mY + this.mMusicVolumeSlider.mHeight - Common._S(14));
+			int gap = Common._DS(10);
+			int btnW = OptionsDialog.OPTIONS_BUTTON_WIDTH;
+			int btnH = OptionsDialog.OPTIONS_BUTTON_HEIGHT;
+			int rowW = btnW * 2 + gap;
+			int rowX = left + (width - rowW) / 2;
+			this.mCreditsButton.Resize(rowX, y, btnW, btnH);
+			this.mBackToGame.Resize(rowX + btnW + gap, y, btnW, btnH);
 			this.HideButton(this.mHelpButton, true);
-			int num8 = 200;
-			this.mBackToGame.Resize(this.mHelpButton.mX + num8, this.mHelpButton.mY, OptionsDialog.OPTIONS_BUTTON_WIDTH, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
-			this.mMainMenuButton.Layout(16387, this.mBackToGame, 0, 0, 0, 0);
-			this.mFpsToggle.Resize(this.mCreditsButton.mX, this.mColorBlindSlider.mY + Common._S(95), imageByID.GetWidth(), imageByID.GetHeight());
-			this.mFullscreenToggle.Resize(this.mSfxVolumeSlider.mX, this.mFpsToggle.mY, imageByID.GetWidth(), imageByID.GetHeight());
-			this.mResolutionButton.Resize(this.mCreditsButton.mX, this.mFpsToggle.mY + Common._S(55), OptionsDialog.OPTIONS_BUTTON_WIDTH, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
-			this.mDebugButton.Resize(this.mResolutionButton.mX + this.mResolutionButton.mWidth + Common._DS(10), this.mResolutionButton.mY, OptionsDialog.OPTIONS_BUTTON_WIDTH, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
+			this.HideButton(this.mMainMenuButton, true);
+			this.HideButton(this.mDebugButton, true);
+		}
+
+		/// <summary>
+		/// Places the display settings in a single readable column: the colourblind
+		/// row, then FPS, fullscreen and resolution. Returns the Y for the next row.
+		/// </summary>
+		private int LayoutSettingsBlock(int left, int width, int y)
+		{
+			int gap = Common._S(2);
+			int bottomW = OptionsDialog.OPTIONS_BUTTON_WIDTH * 2 + Common._DS(12);
+			int bottomX = left + (width - bottomW) / 2;
+			int half = (bottomW - Common._DS(12)) / 2;
+
+			Image slideBack = Res.GetImageByID(ResID.IMAGE_GUI_DIALOG_BOX_MAINMENU_SLIDEBOXBACK);
+			int cbW = slideBack.GetWidth();
+			int cbH = slideBack.GetHeight();
+			this.mColorBlindSlider.Resize(left + (width - cbW) / 2, y, cbW, cbH);
+			y += cbH + gap;
+
+			this.mFpsButton.Resize(bottomX, y, half, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
+			this.mToolbarButton.Resize(bottomX + half + Common._DS(12), y, half, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
+			y += OptionsDialog.OPTIONS_BUTTON_HEIGHT + gap;
+
+			this.mFullscreenButton.Resize(bottomX, y, half, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
+			this.mResolutionButton.Resize(bottomX + half + Common._DS(12), y, half, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
+			return y + OptionsDialog.OPTIONS_BUTTON_HEIGHT + Common._S(6);
 		}
 
 		// Token: 0x060005FD RID: 1533 RVA: 0x0004B824 File Offset: 0x00049A24
 		private void LayoutAdventureDialog()
 		{
-			Image imageByID = Res.GetImageByID(ResID.IMAGE_GUI_DIALOG_BOX_MAINMENU_SLIDEBOXBACK);
-			int num = base.GetLeft() - this.mX;
-			int num2 = base.GetTop() - this.mY;
+			int left = base.GetLeft() - this.mX;
+			int top = base.GetTop() - this.mY;
 			int width = base.GetWidth();
-			int num3 = width / 2;
-			Common._S(Common._M(8));
-			int num4 = num2 - Common._S(Common._M(40));
-			this.mMusicVolumeSlider.Resize(num + Common._S(Common._M(340)), num4 - 7, num3 - Common._S(Common._M1(24)), Common._S(Common._M2(44)));
-			this.mSfxVolumeSlider.Layout(4611, this.mMusicVolumeSlider, Common._S(Common._M(0)), Common._S(37), 0, 0);
-			this.mColorBlindSlider.Resize(this.mSfxVolumeSlider.mX - Common._S(80), this.mSfxVolumeSlider.mY + Common._S(45), imageByID.GetWidth(), imageByID.GetHeight());
-			this.mHelpButton.Resize(10 + this.mSfxVolumeSlider.mX + Common._S(115), this.mColorBlindSlider.mY + Common._S(100), OptionsDialog.OPTIONS_BUTTON_WIDTH, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
-			this.mBackToGame.Resize(10 + this.mHelpButton.mX - this.mHelpButton.mWidth - Common._S(50), this.mHelpButton.mY, OptionsDialog.OPTIONS_BUTTON_WIDTH, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
-			this.mMainMenuButton.Resize(10 + this.mBackToGame.mX - this.mBackToGame.mWidth + Common._S(-50), this.mBackToGame.mY, OptionsDialog.OPTIONS_BUTTON_WIDTH, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
-			this.mFpsToggle.Resize(this.mColorBlindSlider.mX, this.mColorBlindSlider.mY + Common._S(95), imageByID.GetWidth(), imageByID.GetHeight());
-			this.mFullscreenToggle.Resize(this.mSfxVolumeSlider.mX, this.mFpsToggle.mY, imageByID.GetWidth(), imageByID.GetHeight());
-			this.mResolutionButton.Resize(this.mHelpButton.mX, this.mFpsToggle.mY + Common._S(55), OptionsDialog.OPTIONS_BUTTON_WIDTH, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
-			this.mDebugButton.Resize(this.mResolutionButton.mX, this.mResolutionButton.mY + OptionsDialog.OPTIONS_BUTTON_HEIGHT + Common._DS(10), OptionsDialog.OPTIONS_BUTTON_WIDTH, OptionsDialog.OPTIONS_BUTTON_HEIGHT);
+			int half = width / 2;
+			int sliderY = top - Common._DS(Common._M(70));
+			this.mMusicVolumeSlider.Resize(left + Common._DS(Common._M(10)), sliderY, half - Common._DS(Common._M1(24)), Common._DS(Common._M2(94)));
+			this.mSfxVolumeSlider.Layout(17411, this.mMusicVolumeSlider, Common._DS(Common._M(25)), 0, 0, 0);
+
+			int y = this.LayoutSettingsBlock(left, width, this.mMusicVolumeSlider.mY + this.mMusicVolumeSlider.mHeight + Common._S(10));
+			int gap = Common._DS(10);
+			int btnW = OptionsDialog.OPTIONS_BUTTON_WIDTH;
+			int btnH = OptionsDialog.OPTIONS_BUTTON_HEIGHT;
+			int rowW = btnW * 3 + gap * 2;
+			int rowX = left + (width - rowW) / 2;
+			this.mHelpButton.Resize(rowX, y, btnW, btnH);
+			this.mBackToGame.Resize(rowX + btnW + gap, y, btnW, btnH);
+			this.mMainMenuButton.Resize(rowX + (btnW + gap) * 2, y, btnW, btnH);
+			this.HideButton(this.mCreditsButton, true);
+			this.HideButton(this.mDebugButton, true);
 		}
 
 		// Token: 0x060005FE RID: 1534 RVA: 0x0004B9E4 File Offset: 0x00049BE4
@@ -715,6 +788,12 @@ namespace ZumasRevenge
 		public ZumaSlideBox mFullscreenToggle;
 
 		public ButtonWidget mResolutionButton;
+
+		public ButtonWidget mFpsButton;
+
+		public ButtonWidget mFullscreenButton;
+
+		public ButtonWidget mToolbarButton;
 
 		// Token: 0x04000D15 RID: 3349
 		public ButtonWidget mLanguageButton;

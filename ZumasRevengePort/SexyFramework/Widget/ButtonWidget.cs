@@ -2,6 +2,7 @@
 using SexyFramework.Drivers;
 using SexyFramework.Graphics;
 using SexyFramework.Misc;
+using ZumasRevenge;
 
 namespace SexyFramework.Widget
 {
@@ -312,7 +313,7 @@ namespace SexyFramework.Widget
 		public override void MouseUp(int theX, int theY, int theBtnNum, int theClickCount)
 		{
 			base.MouseUp(theX, theY, theBtnNum, theClickCount);
-			if (this.mIsOver && this.mWidgetManager.mHasFocus)
+			if (this.mWidgetManager.mHasFocus && (this.mIsOver || this.Contains(theX, theY)))
 			{
 				this.mButtonListener.ButtonDepress(this.mId);
 			}

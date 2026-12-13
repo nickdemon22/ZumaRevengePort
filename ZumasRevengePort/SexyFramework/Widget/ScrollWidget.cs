@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using SexyFramework.Graphics;
 using SexyFramework.Misc;
+using ZumasRevenge;
 
 namespace SexyFramework.Widget
 {
@@ -894,10 +895,10 @@ namespace SexyFramework.Widget
 		private static float SCROLL_VELOCITY_DEVIATION_DAMPING = 0.85f;
 
 		// Token: 0x04000D83 RID: 3459
-		private static float SCROLL_DRAG_THRESHOLD = 4f;
+		private static float SCROLL_DRAG_THRESHOLD = 8f;
 
 		// Token: 0x04000D84 RID: 3460
-		private static float SCROLL_PAGE_FLICK_THRESHOLD = 40f;
+		private static float SCROLL_PAGE_FLICK_THRESHOLD = 250f;
 
 		// Token: 0x04000D85 RID: 3461
 		private static float SCROLL_INDICATORS_FADE_IN_RATE = 1f / (0.2f * (float)ScrollWidget.FRAMEWORK_UPDATE_RATE);

@@ -12,6 +12,7 @@ using Microsoft.Xna.Framework.Graphics;
 using SexyFramework.Drivers.Graphics;
 using SexyFramework.Graphics;
 using SexyFramework.Misc;
+using ZumasRevenge;
 
 namespace SexyFramework.Drivers.App
 {
@@ -433,8 +434,19 @@ namespace SexyFramework.Drivers.App
 				width = this.mApp.mPreferredWidth;
 				height = this.mApp.mPreferredHeight;
 			}
-			renderDevice.SetBackBufferSize(width, height, !wantWindowed);
+			renderDevice.SetBackBufferSize(width, height, false);
 			renderDevice.EnsureDeviceChanges();
+			try
+			{
+				Game mainGame = this.mXNAGraphicsDriver.GetMainGame();
+				if (mainGame != null)
+				{
+					DesktopDisplay.ApplyWindowMode(mainGame.Window.Handle, width, height, !wantWindowed);
+				}
+			}
+			catch
+			{
+			}
 			renderDevice.ApplyLetterboxViewport(this.mApp.mWidth, this.mApp.mHeight);
 			this.mApp.mIsWindowed = wantWindowed;
 			this.mApp.mIsPhysWindowed = wantWindowed;
@@ -668,6 +680,12 @@ namespace SexyFramework.Drivers.App
 		// Token: 0x06000101 RID: 257 RVA: 0x0000495C File Offset: 0x00002B5C
 		public override Localization.LanguageType GetAppLanguage()
 		{
+			// The port ships English assets only; forcing EN keeps the resource
+			// groups (fonts/atlases) consistent on any system locale.
+			if (GameApp.FORCE_ENGLISH_ONLY)
+			{
+				return Localization.LanguageType.Language_EN;
+			}
 			Localization.LanguageType result = Localization.LanguageType.Language_EN;
 			string twoLetterISOLanguageName = CultureInfo.CurrentCulture.TwoLetterISOLanguageName;
 			string name = CultureInfo.CurrentCulture.Name;

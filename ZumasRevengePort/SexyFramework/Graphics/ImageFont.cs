@@ -350,7 +350,11 @@ namespace SexyFramework.Graphics
 							{
 								if (fontLayer.mImage.GetImage() != null)
 								{
-									graphics2.DrawImage(fontLayer.mImage.GetImage(), activeFontLayer.mScaledCharImageRects[(char)array2[n].mChar], array2[n].mImageRect);
+									Rect scaledRect;
+									if (activeFontLayer.mScaledCharImageRects.TryGetValue((char)array2[n].mChar, out scaledRect))
+									{
+										graphics2.DrawImage(fontLayer.mImage.GetImage(), scaledRect, array2[n].mImageRect);
+									}
 								}
 							}
 							if (this.mForceScaledImagesWhite)
@@ -515,7 +519,11 @@ namespace SexyFramework.Graphics
 					renderCommand.mColor = mColor;
 					renderCommand.mDest[0] = num7;
 					renderCommand.mDest[1] = num8;
-					Rect rect = activeFontLayer.mScaledCharImageRects[mappedChar];
+					Rect rect;
+					if (!activeFontLayer.mScaledCharImageRects.TryGetValue(mappedChar, out rect))
+					{
+						rect = charData.mImageRect;
+					}
 					renderCommand.mSrc[0] = rect.mX;
 					renderCommand.mSrc[1] = rect.mY;
 					renderCommand.mSrc[2] = rect.mWidth;

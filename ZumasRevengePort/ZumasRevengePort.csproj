@@ -4,9 +4,9 @@
 		<TargetFrameworks>net6.0-windows;net6.0</TargetFrameworks>
 		<LangVersion>10</LangVersion>
 		<RollForward>Major</RollForward>
-		<PublishReadyToRun>false</PublishReadyToRun>
-		<TieredCompilation>false</TieredCompilation>
-		<RuntimeIdentifiers>win-x64;win-x86;win-arm</RuntimeIdentifiers>
+		<PublishReadyToRun>true</PublishReadyToRun>
+		<TieredCompilation>true</TieredCompilation>
+		<TieredPGO>true</TieredPGO>
 		<AssemblyName>ZumasRevengeApp</AssemblyName>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<ApplicationIcon>Zuma's Revenge!.ico</ApplicationIcon>
@@ -16,11 +16,13 @@
 	<PropertyGroup Condition="'$(TargetFramework)' == 'net6.0-windows'">
 		<UseWindowsForms>true</UseWindowsForms>
 		<MonoGamePlatform>Windows</MonoGamePlatform>
+		<RuntimeIdentifiers>win-x64;win-x86</RuntimeIdentifiers>
 	</PropertyGroup>
 
 	<!-- Surface RT / win-arm: OpenGL (WindowsDX + win-arm is not supported by .NET SDK) -->
 	<PropertyGroup Condition="'$(TargetFramework)' == 'net6.0'">
 		<MonoGamePlatform>DesktopGL</MonoGamePlatform>
+		<RuntimeIdentifiers>win-arm;win-arm64</RuntimeIdentifiers>
 	</PropertyGroup>
 
 	<ItemGroup>

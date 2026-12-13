@@ -1856,6 +1856,13 @@ namespace SexyFramework.Drivers.Graphics
 			}
 			this.mDevice.ApplyChanges();
 			this.mPendingDeviceApply = false;
+			PresentationParameters pp = this.mDevice.GraphicsDevice.PresentationParameters;
+			if (pp.BackBufferWidth > 0 && pp.BackBufferHeight > 0)
+			{
+				this.mScreenWidth = pp.BackBufferWidth;
+				this.mScreenHeight = pp.BackBufferHeight;
+				this.mRenderRect = new Rectangle(0, 0, pp.BackBufferWidth, pp.BackBufferHeight);
+			}
 		}
 
 		public void SetBackBufferSize(int width, int height, bool fullscreen)

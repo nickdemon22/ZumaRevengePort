@@ -426,6 +426,7 @@ namespace ZumasRevenge
 			buffer.WriteBoolean(this.mShowFPS);
 			buffer.WriteBoolean(this.mDesktopFullscreen);
 			buffer.WriteLong(this.mDesktopResolutionPreset);
+			buffer.WriteBoolean(this.mShowTouchToolbar);
 			StorageFile.WriteBufferToFile("users/OptionConfig.sav", buffer);
 		}
 
@@ -443,6 +444,7 @@ namespace ZumasRevenge
 					this.mShowFPS = buffer.ReadBoolean();
 					this.mDesktopFullscreen = buffer.ReadBoolean();
 					this.mDesktopResolutionPreset = (int)buffer.ReadLong();
+					this.mShowTouchToolbar = buffer.ReadBoolean();
 				}
 				catch (Exception)
 				{
@@ -958,6 +960,7 @@ namespace ZumasRevenge
 		{
 			try
 			{
+				StartupError.Log("Init: begin");
 				ContentReaderRegistration.RegisterAll();
             int num = GameApp.mGameRes;
 				if (num != 320 && num != 640)
@@ -974,7 +977,9 @@ namespace ZumasRevenge
 				this.mProfileMgr = new ZumaProfileMgr();
 				this.mProfileManager = this.mProfileMgr;
 				this.mAutoMonkey = new AutoMonkey(this);
+				StartupError.Log("Init: base.Init");
 				base.Init();
+				StartupError.Log("Init: Res.InitResources");
 				Res.InitResources(this);
 				this.mResourceManager.mBaseArtRes = GameApp.mGameRes;
 				this.mResourceManager.mLeadArtRes = 1200;
@@ -984,10 +989,14 @@ namespace ZumasRevenge
 				this.SetString("DIALOG_BUTTON_OK", TextManager.getInstance().getString(675));
 				this.SetString("DIALOG_BUTTON_CANCEL", TextManager.getInstance().getString(454));
 				this.mCachedLoad = false;
+				StartupError.Log("Init: InitAudio");
 				this.InitAudio();
+				StartupError.Log("Init: PreShowLoadingScreen");
 				this.PreShowLoadingScreen();
+				StartupError.Log("Init: LoadGlobalConfig");
 				this.LoadGlobalConfig();
 				this.mPendingDesktopDisplayApply = true;
+				StartupError.Log("Init: done");
 			}
 			catch (Exception ex)
 			{
@@ -2072,8 +2081,19 @@ namespace ZumasRevenge
 				return;
 			}
 			BaseXNARenderDevice renderDevice = wp7AppDriver.mXNAGraphicsDriver.mXNARenderDevice;
-			renderDevice.SetBackBufferSize(width, height, !windowed);
+			Game mainGame = null;
+			try
+			{
+				mainGame = wp7AppDriver.mXNAGraphicsDriver.GetMainGame();
+			}
+			catch
+			{
+			}
+			IntPtr windowHandle = (mainGame != null) ? mainGame.Window.Handle : IntPtr.Zero;
+			DesktopDisplay.ClampToMonitor(ref width, ref height);
+			renderDevice.SetBackBufferSize(width, height, false);
 			renderDevice.EnsureDeviceChanges();
+			DesktopDisplay.ApplyWindowMode(windowHandle, width, height, !windowed);
 			renderDevice.ApplyLetterboxViewport(this.mWidth, this.mHeight);
 			this.mPreferredWidth = width;
 			this.mPreferredHeight = height;
@@ -3585,6 +3605,10 @@ namespace ZumasRevenge
 		public bool mDesktopFullscreen = true;
 
 		public int mDesktopResolutionPreset;
+
+		public bool mShowTouchToolbar = true;
+
+		public const bool FORCE_ENGLISH_ONLY = true;
 
 		public bool mPendingDesktopDisplayApply;
 

@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 using SexyFramework.Graphics;
 using SexyFramework.Misc;
 using SexyFramework.Resource;
+using ZumasRevenge;
 
 namespace SexyFramework.Drivers.Graphics
 {
@@ -271,6 +272,10 @@ namespace SexyFramework.Drivers.Graphics
 			PFILE pfile = new PFILE(theFileName, "");
 			pfile.Open<Texture2D>();
 			Texture2D texture2D = pfile.GetObject() as Texture2D;
+			if (texture2D == null)
+			{
+				return null;
+			}
 			texture2D.Name = theFileName;
 			return this.mXNARenderDevice.GetOptimizedImage(pfile.GetObject() as Texture2D, commitBits, allowTriReps);
 		}

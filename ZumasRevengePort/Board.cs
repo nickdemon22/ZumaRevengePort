@@ -6950,7 +6950,7 @@ namespace ZumasRevenge
 					this.mLevel.DrawDaisRocks(g);
 				}
 			}
-			if ((this.mPauseCount > 0 || this.mNumDrawFramesLeft > 0 || this.mReturnToMainMenu) && this.mChallengeHelp == null && this.mApp.mGenericHelp == null && !this.mDoingFirstTimeIntro && this.mEndBossFadeAmt <= 0f && this.mGauntletRetryBtn == null && !this.mShowMapScreen && Common.size<ZumaTip>(this.mZumaTips) == 0 && this.mLevel.CanUpdate() && this.mCheckpointEffect == null && this.mLevelTransition == null)
+			if (this.mDialogCount == 0 && (this.mPauseCount > 0 || this.mNumDrawFramesLeft > 0 || this.mReturnToMainMenu) && this.mChallengeHelp == null && this.mApp.mGenericHelp == null && !this.mDoingFirstTimeIntro && this.mEndBossFadeAmt <= 0f && this.mGauntletRetryBtn == null && !this.mShowMapScreen && Common.size<ZumaTip>(this.mZumaTips) == 0 && this.mLevel.CanUpdate() && this.mCheckpointEffect == null && this.mLevelTransition == null)
 			{
 				if (!GameApp.USE_TRIAL_VERSION && !this.mShowBallsDuringPause && !this.IsPaused())
 				{

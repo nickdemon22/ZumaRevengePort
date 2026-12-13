@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -40,6 +40,11 @@ namespace ZumasRevenge
 		{
 			base.Initialize();
 			this.spriteBatch = new SpriteBatch(base.GraphicsDevice);
+			if (GameMain.mWhitePixel == null)
+			{
+				GameMain.mWhitePixel = new Texture2D(base.GraphicsDevice, 1, 1);
+				GameMain.mWhitePixel.SetData<Microsoft.Xna.Framework.Color>(new Microsoft.Xna.Framework.Color[] { Microsoft.Xna.Framework.Color.White });
+			}
 			try
 			{
 				this.mSpriteFont = base.Content.Load<SpriteFont>("Arial_20");
@@ -102,6 +107,11 @@ namespace ZumasRevenge
 				return;
 			}
 			this.mElipseTime += gameTime.ElapsedGameTime.TotalSeconds;
+			if (this.mDebugTick == 0 || gameTime.TotalGameTime.TotalSeconds - this.mDebugTick > 1.0)
+			{
+				this.mDebugTick = gameTime.TotalGameTime.TotalSeconds;
+				StartupError.Log(string.Format("Loading: t={0:0.0} init={1} initBegin={2} isLoading={3}", this.mElipseTime, this.SexyZuma.mInitFinished, this.mInitBegin, this.isLoading));
+			}
 			if (!this.mInitBegin)
 			{
 				GC.Collect();
@@ -137,7 +147,9 @@ namespace ZumasRevenge
 				}
 				if (this.mElipseTime >= 4.0)
 				{
+					StartupError.Log("ShowLoadingScreen: begin");
 					this.SexyZuma.ShowLoadingScreen();
+					StartupError.Log("ShowLoadingScreen: end");
 					this.isLoading = false;
 				}
 			}
@@ -169,6 +181,7 @@ namespace ZumasRevenge
 				}
 				this.SexyZuma.Draw(0);
 				this.DrawFpsOverlay();
+				this.DrawTouchToolbar();
 			}
 			base.Draw(gameTime);
 		}
@@ -274,16 +287,30 @@ namespace ZumasRevenge
 			int y = mouseState.Y;
 			double timestamp = DateTime.Now.TimeOfDay.TotalMilliseconds;
 			WidgetManager widgetManager = this.SexyZuma.mWidgetManager;
+			bool overToolbar = this.IsOverTouchToolbar(x, y);
 			if (mouseState.LeftButton == ButtonState.Pressed)
 			{
 				if (!this.mMouseLeftDown)
 				{
 					this.mMouseLeftDown = true;
+					if (overToolbar)
+					{
+						this.mToolbarPressed = true;
+						this.mLastMouseX = x;
+						this.mLastMouseY = y;
+						return;
+					}
 					this.touch.SetTouchInfo(new Point(x, y), (_TouchPhase)0, timestamp);
 					this.SexyZuma.TouchBegan(this.touch);
 				}
 				else if (x != this.mLastMouseX || y != this.mLastMouseY)
 				{
+					if (this.mToolbarPressed)
+					{
+						this.mLastMouseX = x;
+						this.mLastMouseY = y;
+						return;
+					}
 					this.touch.SetTouchInfo(new Point(x, y), (_TouchPhase)1, timestamp);
 					this.SexyZuma.TouchMoved(this.touch);
 				}
@@ -291,9 +318,20 @@ namespace ZumasRevenge
 			else if (this.mMouseLeftDown)
 			{
 				this.mMouseLeftDown = false;
-				this.touch.SetTouchInfo(new Point(x, y), (_TouchPhase)3, timestamp);
-				this.SexyZuma.TouchEnded(this.touch);
-				widgetManager.MouseMove(x, y);
+				if (this.mToolbarPressed)
+				{
+					this.mToolbarPressed = false;
+					if (overToolbar)
+					{
+						this.HandleBackButton();
+					}
+				}
+				else
+				{
+					this.touch.SetTouchInfo(new Point(x, y), (_TouchPhase)3, timestamp);
+					this.SexyZuma.TouchEnded(this.touch);
+					widgetManager.MouseMove(x, y);
+				}
 			}
 			else
 			{
@@ -301,6 +339,52 @@ namespace ZumasRevenge
 			}
 			this.mLastMouseX = x;
 			this.mLastMouseY = y;
+		}
+
+		private Rect GetTouchToolbarRect()
+		{
+			int viewH = base.GraphicsDevice.Viewport.Height;
+			int viewW = base.GraphicsDevice.Viewport.Width;
+			int barW = Math.Max(44, viewW / 24);
+			int barH = Math.Max(90, viewH / 7);
+			return new Rect(6, (viewH - barH) / 2, barW, barH);
+		}
+
+		private bool IsOverTouchToolbar(int x, int y)
+		{
+			if (this.SexyZuma == null || !this.SexyZuma.mShowTouchToolbar || this.isLoading || this.SexyZuma.mDialogMap.Count > 0)
+			{
+				return false;
+			}
+			return this.GetTouchToolbarRect().Contains(x, y);
+		}
+
+		private void DrawTouchToolbar()
+		{
+			if (this.SexyZuma == null || !this.SexyZuma.mShowTouchToolbar || GameMain.mWhitePixel == null || this.SexyZuma.mDialogMap.Count > 0)
+			{
+				return;
+			}
+			Rect rect = this.GetTouchToolbarRect();
+			bool active = this.mToolbarPressed;
+			Microsoft.Xna.Framework.Rectangle xrect = new Microsoft.Xna.Framework.Rectangle(rect.mX, rect.mY, rect.mWidth, rect.mHeight);
+			this.spriteBatch.Begin();
+			this.spriteBatch.Draw(GameMain.mWhitePixel, xrect, new Microsoft.Xna.Framework.Color(0, 0, 0, active ? 190 : 120));
+			int border = 2;
+			Microsoft.Xna.Framework.Color edge = active ? new Microsoft.Xna.Framework.Color(255, 220, 90, 220) : new Microsoft.Xna.Framework.Color(255, 255, 255, 90);
+			this.spriteBatch.Draw(GameMain.mWhitePixel, new Rectangle(rect.mX, rect.mY, rect.mWidth, border), edge);
+			this.spriteBatch.Draw(GameMain.mWhitePixel, new Rectangle(rect.mX, rect.mY + rect.mHeight - border, rect.mWidth, border), edge);
+			this.spriteBatch.Draw(GameMain.mWhitePixel, new Rectangle(rect.mX, rect.mY, border, rect.mHeight), edge);
+			this.spriteBatch.Draw(GameMain.mWhitePixel, new Rectangle(rect.mX + rect.mWidth - border, rect.mY, border, rect.mHeight), edge);
+			if (this.mSpriteFont != null)
+			{
+				string label = "ESC";
+				Vector2 size = this.mSpriteFont.MeasureString(label);
+				float scale = Math.Min(1f, (rect.mWidth - 12f) / Math.Max(1f, size.X));
+				Vector2 pos = new Vector2(rect.mX + (rect.mWidth - size.X * scale) / 2f, rect.mY + (rect.mHeight - size.Y * scale) / 2f);
+				this.spriteBatch.DrawString(this.mSpriteFont, label, pos, Microsoft.Xna.Framework.Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+			}
+			this.spriteBatch.End();
 		}
 
 		// Token: 0x06000F6A RID: 3946 RVA: 0x0009FBA8 File Offset: 0x0009DDA8
@@ -408,6 +492,9 @@ namespace ZumasRevenge
 
 		private bool mMouseLeftDown;
 
+		private bool mToolbarPressed;
+		private static Texture2D mWhitePixel;
+
 		private bool mEscapeWasDown;
 
 		private bool mTutorialKeyWasDown;
@@ -415,6 +502,8 @@ namespace ZumasRevenge
 		private int mLastMouseX = -1;
 
 		private int mLastMouseY = -1;
+
+		private double mDebugTick;
 
 		private void DrawFpsOverlay()
 		{

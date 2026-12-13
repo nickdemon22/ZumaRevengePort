@@ -357,6 +357,18 @@ namespace ZumasRevenge
 			menuButtonFrame.mButton.Resize((int)(menuButtonFrame.mX + (float)this.mButtonOriginX + num) + x, (int)(menuButtonFrame.mY + (float)this.mButtonOriginY + num2) + y, theButtonDownImage.GetWidth(), theButtonDownImage.GetHeight());
 			menuButtonFrame.mButton.mNormalRect = new Rect(0, 0, theButtonImage.GetWidth(), theButtonImage.GetHeight());
 			menuButtonFrame.mButton.mDownRect = new Rect((int)num, (int)num2, (int)((float)theButtonDownImage.GetWidth() - num), (int)((float)theButtonDownImage.GetHeight() - num2));
+			int signOffX = 0;
+			int signOffY = 0;
+			int signX = (int)menuButtonFrame.mX;
+			int signY = 0;
+			int signW = this.mButtonWidth;
+			int signH = this.mPlankHeight;
+			Insets hitInsets = new Insets();
+			hitInsets.mLeft = signX - menuButtonFrame.mButton.mX;
+			hitInsets.mTop = signY - menuButtonFrame.mButton.mY;
+			hitInsets.mRight = menuButtonFrame.mButton.mX + menuButtonFrame.mButton.mWidth - (signX + signW);
+			hitInsets.mBottom = menuButtonFrame.mButton.mY + menuButtonFrame.mButton.mHeight - (signY + signH);
+			menuButtonFrame.mButton.mMouseInsets = hitInsets;
 			this.AddWidget(menuButtonFrame.mButton);
 			this.mButtonFrames.Enqueue(menuButtonFrame);
 			this.Resize((int)Enumerable.First<MainMenuButtonsWidget.MenuButtonFrame>(this.mButtonFrames).mX, 0, this.mButtonFrames.Count * this.mButtonWidth, this.mHeight);

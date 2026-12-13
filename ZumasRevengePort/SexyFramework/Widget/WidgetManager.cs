@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SexyFramework.Drivers;
 using SexyFramework.Graphics;
 using SexyFramework.Misc;
+using ZumasRevenge;
 
 namespace SexyFramework.Widget
 {
@@ -729,13 +730,15 @@ namespace SexyFramework.Widget
 		// Token: 0x06001119 RID: 4377 RVA: 0x00056818 File Offset: 0x00054A18
 		public void TouchBegan(SexyAppBase.Touch touch)
 		{
-			this.RemapMouse(ref touch.location.mX, ref touch.location.mY);
+			int gameX = touch.location.mX;
+			int gameY = touch.location.mY;
+			this.RemapMouse(ref gameX, ref gameY);
 			this.mLastInputUpdateCnt = this.mUpdateCnt;
 			this.mActualDownButtons |= 1;
 			this.MousePosition(touch.location.mX, touch.location.mY);
 			int num = 0;
 			int num2 = 0;
-			Widget widgetAt = this.GetWidgetAt(touch.location.mX, touch.location.mY, ref num, ref num2);
+			Widget widgetAt = this.GetWidgetAt(gameX, gameY, ref num, ref num2);
 			if (this.mLastDownWidget != null)
 			{
 				widgetAt = this.mLastDownWidget;
